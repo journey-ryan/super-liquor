@@ -1667,6 +1667,7 @@ html.pb-grid #pbGrid{display:block}
 .co-chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font:500 15px/1.4 Barlow;cursor:pointer}
 .co-chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
 .co-chk.err span{color:var(--sl-color-promo)}
+.ct-age{margin-top:4px;padding:12px;border:1px solid var(--sl-color-border-default);border-radius:var(--sl-radius-md,8px);background:var(--cream)}.ct-age.err{border-color:var(--sl-color-promo)}.ct-sum .co-e{margin-top:-6px}
 .co-slots{display:flex;flex-wrap:wrap;gap:8px}
 .co-pay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .co-place{width:100%;font-size:20px;padding:16px}
@@ -3113,8 +3114,9 @@ html.pb-grid #pbGrid{display:block}
       <p class="note" style="margin-top:10px">Added to basket shows an inline confirmation only. No mini-cart.</p></div>
       <aside class="ct-sum"><h5>Summary</h5><div class="r"><span>Subtotal (${n} items)</span><span>${money(sub)}</span></div><div class="r"><span>${pbState.ful==='pickup'?'Pickup':'Delivery'}</span><span>${pbState.ful==='pickup'?'Free':'At checkout'}</span></div><div class="r t"><span>Total</span><span>${money(sub)}</span></div>
         <div class="cpe"><b>${money(Math.floor(sub)/100)}</b><span>in CashPoints with this order ${jp()}</span></div>
-        <button class="b cta" data-go="checkout">Go to checkout</button><p class="pb-body-s" style="text-align:center">R18. Photo ID may be required at pickup or delivery.</p></aside></div>
-      <div class="ct-bar"><span><small>${n} items · ${pbState.ful==='pickup'?'Free pickup':'Delivery'}</small><b>${money(sub)}</b></span><button class="b cta" data-go="checkout" style="font-size:17px;padding:8px 18px">Checkout</button></div></section>`},
+        <label class="co-chk ct-age${pbState.ctErr?' err':''}" id="ctAge"><input type="checkbox" data-cof="r18"${pbState.coV.r18?' checked':''}><span>I’m 18 or over, and ${pbState.ful==='pickup'?'whoever collects':'whoever receives'} this order will be 18 or over with photo ID.</span></label>${pbState.ctErr?'<small class="co-e" role="alert">Tick to confirm you’re 18 or over before checkout</small>':''}
+        <button class="b cta" data-go="checkout" data-ctage>Go to checkout</button><p class="pb-body-s" style="text-align:center">It’s against the law to sell alcohol to anyone under 18. Super Liquor ${esc(pbState.store)} · Off-licence 60/OFF/123/2026 · Expires 30/06/2027</p></aside></div>
+      <div class="ct-bar"><span><small>${n} items · ${pbState.ful==='pickup'?'Free pickup':'Delivery'}</small><b>${money(sub)}</b></span><button class="b cta" data-go="checkout" data-ctage style="font-size:17px;padding:8px 18px">Checkout</button></div></section>`},
   checkout:()=>{const items=pbState.cart.filter(c=>c[1]),sub=items.reduce((t,[i,q])=>t+PB[i].p*q,0),n=items.reduce((t,c)=>t+c[1],0),s=pbSt(pbState.store),pk=pbState.ful==='pickup',E=pbState.coErr,V=pbState.coV;
     const f=(id,label,type,ac,ph='',half)=>`<label class="co-f${half?' h':''}${E[id]?' err':''}"><span>${label}</span><input id="co-${id}" data-cof="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" value="${esc(V[id]||'')}"${E[id]?` aria-invalid="true" aria-describedby="co-${id}-e"`:''}>${E[id]?`<small id="co-${id}-e">${E[id]}</small>`:''}</label>`;
     if(pbState.co==='done'){const no='SL'+(482000+n*37+Math.round(sub)%997);return `<section class="sec co-done"><div class="co-tick"><svg viewBox="0 0 24 24" fill="none" stroke="#163F75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span class="pb-cap">Order placed</span><h1>Thanks${V.name?`, ${esc(V.name.split(' ')[0])}`:''}. Your order is in.</h1><p class="pb-body-l">Order <b>${no}</b> · ${n} items · ${money(sub)}</p>
@@ -3132,7 +3134,7 @@ html.pb-grid #pbGrid{display:block}
       </div>
       <div class="co-step"><h4><span>2</span>Your details</h4><p class="pb-body-s" style="margin:-4px 0 12px">Checking out as a guest. We’ll use these to send your receipt and ${pk?'pickup':'delivery'} updates.</p><div class="co-grid">${f('name','Full name','text','name','')}${f('email','Email','email','email','',1)}${f('mob','Mobile','tel','tel','021 123 4567',1)}</div></div>
       <div class="co-step"><h4><span>3</span>Age check</h4><div class="co-grid">${f('dob','Date of birth','text','bday','DD/MM/YYYY',1)}</div>
-        <label class="co-chk${E.r18?' err':''}"><input type="checkbox" data-cof="r18"${V.r18?' checked':''}><span>I’m 18 or over, and ${pk?'whoever collects':'whoever receives'} this order will be 18 or over with photo ID.</span></label>${E.r18?`<small class="co-e">${E.r18}</small>`:''}</div>
+</div>
       <div class="co-step"><h4><span>4</span>Payment</h4><div class="co-pay" role="radiogroup" aria-label="Payment method">${[['card','Credit or debit card'],['apple','Apple Pay'],['google','Google Pay']].map(([k,l])=>`<button type="button" class="ct-opt" role="radio" data-pay="${k}" aria-checked="${pbState.pay===k}" aria-pressed="${pbState.pay===k}"><b><span class="dot"></span>${l}</b></button>`).join('')}</div>
         ${pbState.pay==='card'?`<div class="co-grid" style="margin-top:14px">${f('cn','Card number','text','cc-number','1234 1234 1234 1234')}${f('ce','Expiry','text','cc-exp','MM/YY',1)}${f('cv','Security code','text','cc-csc','CVC',1)}</div>`:`<p class="pb-body-s" style="margin-top:12px">You’ll confirm with ${pbState.pay==='apple'?'Apple Pay':'Google Pay'} when you place your order.</p>`}
       </div>
@@ -3214,7 +3216,7 @@ html.pb-grid #pbGrid{display:block}
     r.innerHTML=pbHeader()+`<main data-scr>${SCR[pbState.scr]()}</main>`+pbFooter()+`<div class="ag${pbState.agDone?'':' on'}" id="pbAg" role="dialog" aria-modal="true" aria-labelledby="pbAgT"><div class="box"><img src="${A}fe9f5.png" alt="Super Liquor"><h2 id="pbAgT">Are you 18 or over?</h2><p class="pb-body-l">You must be 18 or over to enter this site and buy alcohol. We ask on every visit.</p><div class="acts"><button class="b cta" data-ag="yes">Yes, I'm 18 or over</button><button class="b out" data-ag="no">No</button></div><p class="note" id="pbAgNo" hidden>Sorry, you need to be 18 or over to visit Super Liquor.</p></div></div>`;
     if(!pbState.agDone)setTimeout(()=>{const b=r.querySelector('[data-ag=yes]');b&&b.focus()},50);
   }
-  document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.cof;if(!k||!e.target.closest('#lpb'))return;pbState.coV[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(pbState.coErr[k]){delete pbState.coErr[k];const l=e.target.closest('.co-f,.co-chk');l&&l.classList.remove('err')}});
+  document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.cof;if(!k||!e.target.closest('#lpb'))return;pbState.coV[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='r18'&&e.target.checked&&pbState.ctErr){pbState.ctErr=0;const l=e.target.closest('.co-chk');l&&l.classList.remove('err');const m=l&&l.nextElementSibling;m&&m.classList.contains('co-e')&&m.remove()}if(pbState.coErr[k]){delete pbState.coErr[k];const l=e.target.closest('.co-f,.co-chk');l&&l.classList.remove('err')}});
   document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cof;if(k&&e.target.type==='checkbox')pbState.coV[k]=e.target.checked});
   document.addEventListener('submit',e=>{const fm=e.target.closest('[data-coform]');if(!fm)return;e.preventDefault();const V=pbState.coV,E={},pk=pbState.ful==='pickup';
     if(!(V.name||'').trim())E.name='Enter your full name';
@@ -3222,7 +3224,6 @@ html.pb-grid #pbGrid{display:block}
     if((V.mob||'').replace(/\D/g,'').length<8)E.mob='Enter a mobile number so we can text you';
     if(!pk&&!(V.addr||'').trim())E.addr='Enter a delivery address';
     const m=(V.dob||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)E.dob='Enter your date of birth as DD/MM/YYYY';else{const d=new Date(+m[3],+m[2]-1,+m[1]),a=new Date();a.setFullYear(a.getFullYear()-18);if(d>a)E.dob='You must be 18 or over to buy alcohol'}
-    if(!V.r18)E.r18='Confirm the person collecting or receiving will be 18 or over';
     if(pbState.pay==='card'){if((V.cn||'').replace(/\D/g,'').length<12)E.cn='Enter your card number';if(!/^\d{2}\s*\/\s*\d{2}$/.test(V.ce||''))E.ce='Enter expiry as MM/YY';if(!/^\d{3,4}$/.test(V.cv||''))E.cv='Enter the 3 or 4 digit code'}
     pbState.coErr=E;if(Object.keys(E).length){pbRender();const first=document.querySelector('#lpb .co [aria-invalid=true],#lpb .co-chk.err input');first&&first.focus();return}
     pbState.co='done';pbRender();window.scrollTo&&document.querySelector('#lpb').scrollIntoView({block:'start'})});
@@ -3259,7 +3260,8 @@ html.pb-grid #pbGrid{display:block}
     const ml=t.closest('[data-ml]');if(ml){pbState.mlPage=+ml.dataset.ml;pbRender();$('#lpb .ml-pages').scrollIntoView({behavior:'smooth',block:'start'});return}
     const ad=t.closest('[data-pbadd]');if(ad){e.stopPropagation();const i=+ad.dataset.pbadd,c=pbState.cart.find(x=>x[0]===i);c?c[1]++:pbState.cart.push([i,1]);const hdr=$('#lpb .pb-n');hdr&&(hdr.textContent=pbState.cart.reduce((s,c)=>s+c[1],0));ad.innerHTML='Added';setTimeout(()=>ad.innerHTML=`<img src="${A}54c92.svg" alt="">ADD`,1200);return}
     const cat=t.closest('[data-cat]');if(cat&&!t.closest('[data-go]')){pbState.cat=cat.dataset.cat;pbRender();return}
-    const go=t.closest('[data-go]');if(go){e.preventDefault();if(go.dataset.pid!=null){pbState.pid=+go.dataset.pid;pbState.pdOther=false}if(go.dataset.cat)pbState.cat=go.dataset.cat;if(go.dataset.sid)pbState.sid=go.dataset.sid;if(go.dataset.q)pbState.q=go.dataset.q;if(go.dataset.go==='searchpanel'){pbState.sp='idle';pbState.spq=''}if(go.dataset.go==='store'&&!go.dataset.sid)pbState.sid=pbState.store;pbGo(go.dataset.go);return}
+    const go=t.closest('[data-go]');if(go&&go.hasAttribute('data-ctage')&&!pbState.coV.r18){e.preventDefault();pbState.ctErr=1;pbRender();const a=document.getElementById('ctAge');a&&a.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{const i=document.querySelector('#ctAge input');i&&i.focus({preventScroll:true})},300);return}
+    if(go){e.preventDefault();if(go.dataset.pid!=null){pbState.pid=+go.dataset.pid;pbState.pdOther=false}if(go.dataset.cat)pbState.cat=go.dataset.cat;if(go.dataset.sid)pbState.sid=go.dataset.sid;if(go.dataset.q)pbState.q=go.dataset.q;if(go.dataset.go==='searchpanel'){pbState.sp='idle';pbState.spq=''}if(go.dataset.go==='store'&&!go.dataset.sid)pbState.sid=pbState.store;pbGo(go.dataset.go);return}
   },true);
   document.addEventListener('input',e=>{if(e.target.id==='pbSpIn'){const v=e.target.value.trim().toLowerCase();pbState.spq=e.target.value;pbState.sp=!v?'idle':/^(st|stein|steinl|lager|steinlarger|steinlager)/.test(v)||v.includes('stein')?'results':v.length<3?'idle':'none';$('#pbSpBody').innerHTML=spBody();$$('#lpb [data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sp===pbState.sp)))}});
   document.addEventListener('submit',e=>{if(e.target.matches('#lpb [data-fdsearch]')){e.preventDefault();pbState.fdq=e.target.q.value;pbRender()}},true);
